@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vyapar ERP Setup</title>
+  <style>
+    body { margin:0; font-family:Segoe UI,Arial,sans-serif; background:#f4f7fb; color:#172033 }
+    main { padding:34px 42px }
+    h1 { margin:0 0 8px; font-size:28px }
+    p { line-height:1.5; color:#536079 }
+    label { display:block; margin-top:18px; font-weight:600 }
+    input { box-sizing:border-box; width:100%; margin-top:7px; padding:11px; border:1px solid #b8c2d1; border-radius:7px }
+    button { width:100%; margin-top:24px; padding:13px; border:0; border-radius:7px; background:#2563eb; color:white; font-size:16px; font-weight:600; cursor:pointer }
+    button:disabled { opacity:.65; cursor:wait }
+    .note { padding:12px; margin-top:20px; border-radius:7px; background:#eaf2ff; font-size:13px }
+    #error { color:#b91c1c; min-height:22px; margin-top:12px }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Vyapar ERP Setup</h1>
+    <p>Connect this Windows installation to your Supabase project. Secrets are encrypted with Windows DPAPI and stored in your user profile.</p>
+    <form id="form">
+      <label>Supabase project URL<input name="supabaseUrl" type="url" placeholder="https://xxxx.supabase.co" required></label>
+      <label>Supabase service-role key<input name="serviceRoleKey" type="password" required></label>
+      <label>Initial admin password<input name="adminPassword" type="password" minlength="8" required></label>
+      <div class="note">The service-role key is server-only. It is never placed in the frontend. Run the latest <b>server/schema.sql</b> in Supabase before starting.</div>
+      <div id="error"></div>
+      <button type="submit">Save and Start Vyapar ERP</button>
+    </form>
+  </main>
+  <script>
+    const form = document.querySelector('#form')
+    const errorBox = document.querySelector('#error')
+    form.addEventListener('submit', async event => {
+      event.preventDefault()
+      const button = form.querySelector('button')
+      button.disabled = true
+      errorBox.textContent = ''
+      const data = new FormData(form)
+      try {
+        await window.desktopSetup.save({
+          supabaseUrl: data.get('supabaseUrl').trim(),
+          serviceRoleKey: data.get('serviceRoleKey').trim(),
+          adminPassword: data.get('adminPassword'),
+        })
+      } catch (error) {
+        errorBox.textContent = error.message || String(error)
+        button.disabled = false
+      }
+    })
+  </script>
+</body>
+</html>

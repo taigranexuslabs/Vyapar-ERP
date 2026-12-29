@@ -1,0 +1,94 @@
+{
+  "name": "vyapar-erp",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Vyapar ERP Windows desktop application",
+  "author": "Taigra Nexus Labs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:server": "node --watch --env-file-if-exists=.env server/index.js",
+    "dev:all": "concurrently -k \"npm:dev\" \"npm:dev:server\"",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "desktop": "npm run build && electron .",
+    "set-icon": "node scripts/set-icon.cjs",
+    "dist": "npm run build && electron-builder --win dir --config.directories.output=release-new3 --config.win.signAndEditExecutable=false && npm run set-icon -- \"release-new3/win-unpacked\" && electron-builder --win nsis --prepackaged \"release-new3/win-unpacked\" --config.directories.output=release-new3 --config.win.signAndEditExecutable=false",
+    "publish:windows": "npm run build && electron-builder --win dir --config.directories.output=release-new3 --config.win.signAndEditExecutable=false && npm run set-icon -- \"release-new3/win-unpacked\" && electron-builder --win nsis --prepackaged \"release-new3/win-unpacked\" --config.directories.output=release-new3 --config.win.signAndEditExecutable=false --publish always"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "cors": "^2.8.5",
+    "electron-updater": "^6.6.8",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "framer-motion": "^15.0.3",
+    "gsap": "^3.15.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^6.0.5",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.2",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
+    "postcss": "^8.4.49",
+    "rcedit": "^5.0.2",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.7.2"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.taigranexus.vyaparerp",
+    "productName": "Vyapar ERP",
+    "artifactName": "Vyapar-ERP-Setup-${version}.${ext}",
+    "asar": true,
+    "publish": {
+      "provider": "github",
+      "owner": "taigranexuslabs",
+      "repo": "Vyapar-ERP",
+      "releaseType": "release"
+    },
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "server/**/*",
+      "electron/**/*",
+      "Logo.ico",
+      "package.json"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "Logo.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Vyapar ERP",
+      "installerIcon": "Logo.ico",
+      "uninstallerIcon": "Logo.ico",
+      "installerHeaderIcon": "Logo.ico"
+    }
+  }
+}
