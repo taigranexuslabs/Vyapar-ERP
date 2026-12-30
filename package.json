@@ -68,6 +68,9 @@
       "Logo.ico",
       "package.json"
     ],
+    "extraResources": [
+      "app-update.yml"
+    ],
     "win": {
       "signAndEditExecutable": false,
       "target": [
