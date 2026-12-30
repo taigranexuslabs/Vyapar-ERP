@@ -14,8 +14,8 @@
     "start": "node --env-file-if-exists=.env server/index.js",
     "desktop": "npm run build && electron .",
     "set-icon": "node scripts/set-icon.cjs",
-    "dist": "npm run build && electron-builder --win dir --config.directories.output=release-new3 --config.win.signAndEditExecutable=false && npm run set-icon -- \"release-new3/win-unpacked\" && electron-builder --win nsis --prepackaged \"release-new3/win-unpacked\" --config.directories.output=release --config.win.signAndEditExecutable=false",
-    "publish:windows": "npm run build && electron-builder --win dir --config.directories.output=release-new3 --config.win.signAndEditExecutable=false && npm run set-icon -- \"release-new3/win-unpacked\" && electron-builder --win nsis --prepackaged \"release-new3/win-unpacked\" --config.directories.output=release-new3 --config.win.signAndEditExecutable=false --publish always"
+    "dist": "npm run build && electron-builder --win dir --config.directories.output=release --config.win.signAndEditExecutable=false && npm run set-icon -- \"release/win-unpacked\" && electron-builder --win nsis --prepackaged \"release/win-unpacked\" --config.directories.output=release --config.win.signAndEditExecutable=false",
+    "publish:windows": "npm run build && electron-builder --win dir --config.directories.output=release --config.win.signAndEditExecutable=false && npm run set-icon -- \"release/win-unpacked\" && electron-builder --win nsis --prepackaged \"release/win-unpacked\" --config.directories.output=release --config.win.signAndEditExecutable=false --publish always"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
