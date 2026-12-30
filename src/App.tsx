@@ -87,6 +87,8 @@ const rolePermissions: Record<string, string[]> = {
   Delivery: ['orders', 'payments', 'attendance'],
 }
 
+const underDevelopmentScreens = new Set<Screen>(['Attendance', 'Users & Roles'])
+
 function canAccessScreen(user: ApiUser, screen: Screen) {
   return user.role === 'CEO' || rolePermissions[user.role]?.includes(screenPermissions[screen]) === true
 }
@@ -220,6 +222,7 @@ export default function App() {
   }, [screen])
 
   function navigate(nextScreen: Screen) {
+    if (underDevelopmentScreens.has(nextScreen)) return
     if (user && !canAccessScreen(user, nextScreen)) return
     if (nextScreen === 'Billing' || nextScreen === 'Udharo' || nextScreen === 'Sales') {
       const tab = nextScreen === 'Billing' ? 'billing'
@@ -319,15 +322,21 @@ export default function App() {
   return <div className="min-h-screen bg-slate-50">
     <aside className={`fixed inset-y-0 left-0 z-30 w-[250px] border-r border-slate-200 bg-white transition lg:translate-x-0 ${menuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
       <div className="flex h-20 items-center justify-between px-5"><Brand /><button className="lg:hidden" onClick={() => setMenuOpen(false)}><X /></button></div>
-      <nav className="h-[calc(100vh-80px)] overflow-y-auto px-3 pb-5">{visibleNav.map(({ label, icon: Icon }) => <a key={label} href={`/${screenSlugs[label]}`} onClick={event => { event.preventDefault(); navigate(label) }} className={`nav-item mb-1 ${screen === label ? 'active' : ''}`}><Icon size={18} /><span>{label}</span></a>)}</nav>
+      <nav className="h-[calc(100vh-80px)] overflow-y-auto px-3 pb-5">{visibleNav.map(({ label, icon: Icon }) => {
+        const disabled = underDevelopmentScreens.has(label)
+        return <a key={label} href={`/${screenSlugs[label]}`} onClick={event => { event.preventDefault(); if (!disabled) navigate(label) }} aria-disabled={disabled} tabIndex={disabled ? -1 : undefined} title={disabled ? 'Under development' : undefined} className={`nav-item mb-1 ${screen === label ? 'active' : ''} ${disabled ? 'cursor-not-allowed opacity-45' : ''}`}><Icon size={18} /><span>{label}</span></a>
+      })}</nav>
     </aside>
     <div className="lg:pl-[250px]">
       <header className="sticky top-0 z-20 flex h-20 items-center gap-4 border-b border-slate-200 bg-white/95 px-5 backdrop-blur">
         <button className="lg:hidden" onClick={() => setMenuOpen(true)}><Menu /></button>
         <div className="hidden sm:block"><p className="text-xs text-slate-400">OM Digital Media</p><p className="font-bold text-slate-900">{screen}</p></div>
-        <div className="relative mx-auto hidden max-w-xl flex-1 md:block"><Search className="absolute left-3 top-2.5 text-slate-400" size={18} /><input type="search" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && searchResults[0]) chooseSearchResult(searchResults[0].label); if (e.key === 'Escape') setQuery('') }} className="field pl-10" placeholder="Find a screen..." aria-label="Find a screen" />
+        <div className="relative mx-auto hidden max-w-xl flex-1 md:block"><Search className="absolute left-3 top-2.5 text-slate-400" size={18} /><input type="search" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { const result = searchResults.find(({ label }) => !underDevelopmentScreens.has(label)); if (result) chooseSearchResult(result.label) } if (e.key === 'Escape') setQuery('') }} className="field pl-10" placeholder="Find a screen..." aria-label="Find a screen" />
           {query.trim() && <div className="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-lg" role="listbox" aria-label="Screen search results">
-            {searchResults.length ? searchResults.map(({ label, icon: Icon }) => <button key={label} type="button" role="option" aria-selected={screen === label} onClick={() => chooseSearchResult(label)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50"><Icon size={16} />{label}</button>) : <p className="px-3 py-2 text-sm text-slate-500">No matching screens.</p>}
+            {searchResults.length ? searchResults.map(({ label, icon: Icon }) => {
+              const disabled = underDevelopmentScreens.has(label)
+              return <button key={label} type="button" role="option" aria-selected={screen === label} disabled={disabled} title={disabled ? 'Under development' : undefined} onClick={() => chooseSearchResult(label)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent"><Icon size={16} />{label}</button>
+            }) : <p className="px-3 py-2 text-sm text-slate-500">No matching screens.</p>}
           </div>}
         </div>
         {user && canAccessScreen(user, 'Audit Log') && <button onClick={() => navigate('Audit Log')} aria-label="View activity log" title="View activity log" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><History size={20} /></button>}
