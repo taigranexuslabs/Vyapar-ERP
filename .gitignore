@@ -17,12 +17,18 @@ coverage/
 .vite/
 *.tsbuildinfo
 
-# Electron and Windows installer output
+# Electron / updater build output
 release*/
 *.asar
 *.asar.unpacked/
+
+# Electron Builder / updater publishing metadata
+!app-update.yml
+latest*.yml
+latest*.yaml
+beta*.yml
+beta*.yaml
 *.blockmap
-latest.yml
 builder-debug.yml
 builder-effective-config.yaml
 electron-builder.env
