@@ -7,7 +7,7 @@ const http = require('node:http')
 const path = require('node:path')
 
 const APP_URL = 'http://127.0.0.1:3001'
-const APP_ICON = path.join(__dirname, '..', 'Logo.ico')
+const APP_ICON = path.join(__dirname, '..', 'Logo2.png')
 let serverProcess
 let mainWindow
 let updateCheckIsManual = false

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { screenComponents, type Screen } from './screens'
 import { api, SESSION_TIMEOUT_MS, type ApiUser } from './api'
-import logoUrl from '../Logo.png'
+import logoUrl from '../Logo2.png'
 
 const nav: { label: Screen; icon: LucideIcon }[] = [
   { label: 'Dashboard', icon: LayoutDashboard }, { label: 'Orders', icon: ClipboardList },

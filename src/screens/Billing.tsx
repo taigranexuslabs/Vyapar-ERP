@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Eye, MessageCircle, Pencil, Printer, Search, X } from 'lucide-react'
 import { api } from '../api'
-import defaultLogoUrl from '../../Logo.png'
+import defaultLogoUrl from '../../Logo2.png'
 
 type BillingRecord = { id:number; values:string[]; created_at?:string }
 type Details = Awaited<ReturnType<typeof api.orderDetails>>

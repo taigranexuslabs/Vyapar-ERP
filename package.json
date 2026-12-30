@@ -65,11 +65,13 @@
       "dist/**/*",
       "server/**/*",
       "electron/**/*",
-      "Logo.ico",
+      "Logo2.png",
+      "Logo2.ico",
       "package.json"
     ],
     "extraResources": [
-      "app-update.yml"
+      "app-update.yml",
+      "Logo2.ico"
     ],
     "win": {
       "signAndEditExecutable": false,
@@ -81,7 +83,7 @@
           ]
         }
       ],
-      "icon": "Logo.ico"
+      "icon": "Logo2.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -89,9 +91,10 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Vyapar ERP",
-      "installerIcon": "Logo.ico",
-      "uninstallerIcon": "Logo.ico",
-      "installerHeaderIcon": "Logo.ico"
+      "installerIcon": "Logo2.ico",
+      "uninstallerIcon": "Logo2.ico",
+      "installerHeaderIcon": "Logo2.ico",
+      "include": "build/installer.nsh"
     }
   }
 }

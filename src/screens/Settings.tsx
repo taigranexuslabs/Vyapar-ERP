@@ -5,7 +5,7 @@ import Import from './Import'
 import Backup from './Backup'
 import AuditLog from './AuditLog'
 import SyncStatus from './SyncStatus'
-import defaultLogoUrl from '../../Logo.png'
+import defaultLogoUrl from '../../Logo2.png'
 
 type SettingsTab = 'profile' | 'system' | 'import' | 'backup' | 'audit-log' | 'sync-status'
 
