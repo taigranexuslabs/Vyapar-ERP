@@ -121,7 +121,11 @@ function createMainWindow() {
     show: false,
     title: 'Vyapar ERP',
     icon: APP_ICON,
-    webPreferences: { contextIsolation: true, nodeIntegration: false },
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      preload: path.join(__dirname, 'main-preload.cjs'),
+    },
   })
   mainWindow.loadURL(APP_URL)
   mainWindow.once('ready-to-show', () => mainWindow.show())
@@ -262,6 +266,7 @@ app.setAppUserModelId('com.taigranexus.vyaparerp')
 app.whenReady().then(() => {
   configureUpdater()
   createUpdateMenu()
+  ipcMain.handle('update-check', () => checkForUpdates(true))
   launch().then(() => {
     if (app.isPackaged) setTimeout(() => checkForUpdates(false), 5000)
   })

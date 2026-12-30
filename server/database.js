@@ -114,24 +114,24 @@ export async function recordOrderPayments({ id, paymentLines, userId, receivedBy
     }
     throw failure
   }
-  if (!data || typeof data.values_json !== 'string') {
-    throw new Error('Product save returned an invalid database record')
-  }
-  let savedValues
-  try {
-    savedValues = JSON.parse(data.values_json)
-  } catch {
-    throw new Error('Product save returned invalid product details')
+  let savedValues = data
+  if (typeof savedValues === 'string') {
+    try {
+      savedValues = JSON.parse(savedValues)
+    } catch {
+      throw new Error('Order payment returned invalid order details')
+    }
+  } else if (savedValues && typeof savedValues === 'object' && !Array.isArray(savedValues) && typeof savedValues.values_json === 'string') {
+    try {
+      savedValues = JSON.parse(savedValues.values_json)
+    } catch {
+      throw new Error('Order payment returned invalid order details')
+    }
   }
   if (!Array.isArray(savedValues)) {
-    throw new Error('Product save returned invalid product details')
+    throw new Error('Order payment returned an invalid database record')
   }
-  return {
-    id: data.id,
-    values: savedValues,
-    created_at: data.created_at,
-    updated_at: data.updated_at,
-  }
+  return savedValues
 }
 
 export async function updateOrderRecord({ id, values, userId, auditAction, ip, stamp }) {

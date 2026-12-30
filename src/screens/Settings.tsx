@@ -25,6 +25,7 @@ export default function Settings(){
   const [message,setMessage]=useState('')
   const [error,setError]=useState('')
   const [activeTab,setActiveTab]=useState<SettingsTab>(tabFromLocation)
+  const [updateStatus,setUpdateStatus]=useState('')
 
   useEffect(()=>{
     const syncTab=()=>setActiveTab(tabFromLocation())
@@ -44,6 +45,19 @@ export default function Settings(){
   async function save(){
     setError('');setMessage('')
     try{await api.saveSettings({company});setMessage('Settings saved successfully')}catch(e){setError(e instanceof Error?e.message:'Unable to save settings')}
+  }
+  async function checkForUpdates() {
+    setUpdateStatus('')
+    if (!window.electronAPI) {
+      setUpdateStatus('Update checks are available only in the desktop application.')
+      return
+    }
+    try {
+      await window.electronAPI.checkForUpdates()
+      setUpdateStatus('Update check started.')
+    } catch (e) {
+      setUpdateStatus(e instanceof Error ? e.message : 'Unable to check for updates')
+    }
   }
   function uploadLogo(file?: File) {
     if (!file) return
@@ -77,7 +91,7 @@ export default function Settings(){
       </div>
     </div>
     {activeTab==='profile'&&<div className="grid gap-5 lg:grid-cols-2"><div className="card p-5"><h2 className="mb-5 font-bold text-slate-900">Company profile</h2>{error&&<p className="mb-3 text-sm text-red-600">{error}</p>} {message&&<p className="mb-3 text-sm text-emerald-600">{message}</p>}<div className="mb-5 rounded-xl border border-slate-200 p-4"><label className="label" htmlFor="company-logo">Company logo</label><div className="flex flex-wrap items-center gap-4"><div className="grid h-24 w-24 place-items-center rounded-xl border border-slate-200 bg-slate-50 p-2"><img src={company.logo||defaultLogoUrl} alt="Company logo preview" className="max-h-20 max-w-20 object-contain"/></div><div><input id="company-logo" type="file" accept="image/*" className="block text-sm text-slate-600" onChange={e=>uploadLogo(e.target.files?.[0])}/><p className="mt-2 text-[11px] text-slate-400">PNG, JPG, SVG or WebP. Maximum 500 KB. This logo prints on tax invoices.</p>{company.logo&&<button type="button" className="mt-2 text-xs font-semibold text-red-600" onClick={()=>setCompany(current=>({...current,logo:''}))}>Remove uploaded logo</button>}</div></div></div><div className="grid gap-4 sm:grid-cols-2">{(['name','phone','address','pan','vat','taxPercent'] as const).map(k=><div key={k} className={k==='address'?'sm:col-span-2':''}><label className="label">{k==='pan'?'PAN (Permanent Account Number)':k==='vat'?'VAT registration number':k==='taxPercent'?'Default tax / VAT percentage':k[0].toUpperCase()+k.slice(1)}</label><input className="field" type={k==='phone'?'tel':k==='taxPercent'?'number':'text'} min={k==='taxPercent'?0:undefined} max={k==='taxPercent'?100:undefined} step={k==='taxPercent'?0.01:undefined} value={company[k]} onChange={e=>setCompany({...company,[k]:k==='taxPercent'?Number(e.target.value):e.target.value})}/>{k==='pan'&&<p className="mt-1 text-[11px] text-slate-400">Printed on tax invoices as the company PAN.</p>}{k==='vat'&&<p className="mt-1 text-[11px] text-slate-400">Printed on VAT invoices. Leave blank if not VAT registered.</p>}{k==='taxPercent'&&<p className="mt-1 text-[11px] text-slate-400">Default VAT percentage used by New Order. Nepal standard VAT is 13%.</p>}</div>)}</div><button onClick={save} className="btn-primary mt-5">Save changes</button></div></div>}
-    {activeTab==='system'&&<div className="card p-5"><h2 className="mb-5 font-bold text-slate-900">System preferences</h2>{['Language: English / Nepali','Date: AD with BS display','Session timeout: 10 minutes','Printer: A4 + Thermal','Offline sync: Enabled'].map(x=><div key={x} className="flex items-center justify-between border-b border-slate-100 py-3 text-sm last:border-0"><span>{x}</span><button className="text-brand-600"><ChevronDown size={18}/></button></div>)}</div>}
+    {activeTab==='system'&&<div className="card p-5"><h2 className="mb-5 font-bold text-slate-900">System preferences</h2>{['Language: English / Nepali','Date: AD with BS display','Session timeout: 10 minutes','Printer: A4 + Thermal','Offline sync: Enabled'].map(x=><div key={x} className="flex items-center justify-between border-b border-slate-100 py-3 text-sm last:border-0"><span>{x}</span><button className="text-brand-600"><ChevronDown size={18}/></button></div>)}<div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5"><div><h3 className="text-sm font-semibold text-slate-900">Application updates</h3><p className="mt-1 text-xs text-slate-500">Check GitHub for a newer Vyapar ERP version.</p>{updateStatus&&<p className="mt-2 text-xs text-slate-600">{updateStatus}</p>}</div><button type="button" onClick={checkForUpdates} className="btn-primary">Check for Updates</button></div></div>}
     {activeTab==='import'&&<Import />}
     {activeTab==='backup'&&<Backup />}
     {activeTab==='audit-log'&&<AuditLog />}
